@@ -1,6 +1,6 @@
 # ByteDoc
 
-ByteDoc is a bilingual (Indonesian and English) browser app for PDF tools, document conversion, and photo editing. Most tools process selected files locally in the browser, without uploading them to a ByteDoc server. The project is a static React and Vite site and does not require a backend to deploy.
+ByteDoc is a bilingual (Indonesian and English) browser app for PDF tools, document conversion, and photo editing. Most tools process selected files locally in the browser, without uploading them to a ByteDoc server.
 
 ## Requirements
 
@@ -27,22 +27,34 @@ npm run lint        # check source with oxlint
 
 The `postinstall` script prepares the PDF.js standard fonts and character maps used by the app. Run `npm install` after cloning so those assets are available.
 
-## Deploy to Vercel
+## Tech stack
 
-The repository includes `vercel.json` with a single page app rewrite. This lets direct visits and refreshes work on tool routes such as `/merge-pdf` and `/buka-kunci-pdf`.
+### Languages and UI
 
-1. Import the repository into Vercel.
-2. Use the Vite framework preset.
-3. Set the build command to `npm run build` and the output directory to `dist` if Vercel does not detect them automatically.
-4. Deploy. No environment variables are required for the core tools.
+- **JavaScript (ES modules)** for application logic.
+- **JSX** for React components.
+- **CSS** with Tailwind CSS 4 for styling.
+- **React 19** for the interface, **React Router 7** for client-side routes, and **Vite 8** for development and production builds.
+- **Lucide React** for interface icons.
 
-The same static build can be hosted on another provider if it supports serving `dist/` and rewriting unknown paths to `/index.html`.
+### Document and file processing
 
-### Optional environment values
+- **pdf-lib** for editing and generating PDFs; **pdfjs-dist** for reading, rendering, and previewing PDF pages.
+- **pdf-lib-encrypt** and **@pdfsmaller/pdf-decrypt** for PDF password protection and supported unlock flows.
+- **mammoth** and **docx** for Word document conversion.
+- **pptxgenjs** for PowerPoint generation; **JSZip** and project helpers for reading PPTX contents.
+- **xlsx** for spreadsheet reading and writing.
+- **html2pdf.js** for HTML-to-PDF output.
+- **jszip** for packaging multiple output files; **file-saver** for downloads.
+- Browser **Canvas APIs** for image editing, resizing, rendering, and compression.
 
-`.env.example` documents `VITE_GOOGLE_CLIENT_ID` and `VITE_GOOGLE_API_KEY` for a possible Google Drive Picker setup. Values prefixed with `VITE_` are included in browser code, so they are public configuration, never secrets. The Google Drive picker is currently inactive in the app, so setting these values is not needed for deployment and will not enable it by itself. If that integration is implemented later, restrict its API key and allow only the deployed site's origins in Google Cloud Console.
+### AI, OCR, and development tools
 
-The feedback page sends the message a visitor submits to a configured Formspree endpoint. It does not require a deployment environment variable. Submissions leave the browser and are handled by Formspree.
+- **@huggingface/transformers** with ONNX Runtime Web for Photo Studio background removal in the browser.
+- **tesseract.js** for OCR support in document processing. The standalone OCR PDF tool is currently marked in preparation.
+- **oxlint** for source linting.
+
+The feedback form submits its text to Formspree. This is separate from document and image processing.
 
 ## Features
 
@@ -75,7 +87,7 @@ The interface supports Indonesian and English. The selected language is saved in
 - PDF, image, and office document processing runs in the browser. The app has no ByteDoc upload API or account system.
 - The selected source files and generated downloads are held in the current browser tab. They are cleared when the tab is closed or reloaded; the user must download results they want to keep.
 - Photo Studio's background removal downloads its AI model from Hugging Face on first use and runs inference in the browser. The model is browser-cached. The ONNX runtime may be fetched from jsDelivr. This feature therefore needs internet access when those assets are not already cached.
-- Some document libraries and PDF.js assets are bundled with the site. Check the network tab and browser console when debugging a hosting issue, especially for worker, WASM, model, or CDN loading errors.
+- Some document libraries and PDF.js assets are bundled with the site. Check the browser network panel and console when debugging worker, WASM, model, or CDN loading errors.
 - The feedback form sends the information entered in the form to Formspree. This is separate from file processing.
 
 ## Known limitations
