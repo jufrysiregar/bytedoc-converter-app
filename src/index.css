@@ -1,0 +1,540 @@
+@import "tailwindcss";
+
+@theme {
+  /* ByteDoc royal blue (was the iLovePDF-derived red before the rebrand) */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-500: #2563eb;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+  /* Primary CTA / speed-dial colour */
+  --color-crimson-500: #2563eb;
+  --color-crimson-600: #1d4ed8;
+  --color-ink-800: #1e293b;
+  --color-ink-900: #0f172a;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-[#F3F4F6] text-ink-900 antialiased;
+}
+
+/* Range slider, crimson accent */
+input[type="range"] {
+  @apply h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-blue-600;
+}
+
+/* Thin scrollbars inside preview panes */
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-slate-300;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/*
+ * iLovePDF-style thin RED scrollbar with a GREY remainder lane.
+ *
+ * Chrome ≥121 switches to its own classic scrollbar as soon as the standard
+ * `scrollbar-width` / `scrollbar-color` are present, and then it IGNORES every
+ * `::-webkit-scrollbar*` rule below and re-adds the arrow buttons. So those two
+ * properties are scoped to Firefox only, and Chromium keeps full control here.
+ */
+.custom-red-scroll {
+  /* reserve the lane so the layout never jumps when the ruler appears */
+  scrollbar-gutter: stable;
+}
+
+@supports (-moz-appearance: none) {
+  .custom-red-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #2563eb #e5e7eb;
+  }
+}
+
+.custom-red-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.custom-red-scroll::-webkit-scrollbar-track {
+  /* the part not travelled yet */
+  background-color: #e5e7eb;
+  border-radius: 9999px;
+}
+.custom-red-scroll::-webkit-scrollbar-thumb {
+  background-color: #2563eb;
+  border-radius: 9999px;
+}
+.custom-red-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #1d4ed8;
+}
+.custom-red-scroll::-webkit-scrollbar-button,
+.custom-red-scroll::-webkit-scrollbar-button:start:decrement,
+.custom-red-scroll::-webkit-scrollbar-button:end:increment {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.custom-red-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.35s ease-out both;
+}
+
+/*
+ * Photo Studio: the backdrop swap should read as an action, not a hard cut.
+ * A short cross-fade + micro scale on the preview image makes the new colour
+ * "settle in". Re-triggered by changing the element's React key.
+ */
+@keyframes bg-swap {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.99);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.006);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.bg-swap {
+  animation: bg-swap 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/*
+ * Completion-screen delete modal: swings down from above and settles like a
+ * pendulum (overshoot once, then calm) instead of just fading in.
+ */
+@keyframes swingDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) rotateX(18deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(6px) rotateX(-6deg);
+  }
+  75% {
+    transform: translateY(-3px) rotateX(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
+}
+.file-swing {
+  transform-origin: top center;
+  animation: swingDown 0.42s cubic-bezier(0.22, 0.9, 0.28, 1) both;
+}
+
+/*
+ * iLovePDF-style attention halo for the primary action button.
+ * Implemented with an expanding box-shadow ring so it never needs a
+ * negative z-index child (which would disappear behind the sidebar bg).
+ */
+@keyframes cta-halo {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.42);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(37, 99, 235, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+.cta-halo {
+  animation: cta-halo 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/*
+ * The one brand button. Every large CTA (upload, sidebar action, download)
+ * uses it so the gradient, the hover ramp and the disabled look can never
+ * drift apart between tools. Disabled = flat soft blue and NO pulse.
+ */
+.btn-brand {
+  background-image: linear-gradient(to right, #3b82f6, #2563eb, #1d4ed8);
+  color: #fff;
+  box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+  transition: background-image 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.btn-brand:hover:not(:disabled) {
+  background-image: linear-gradient(to right, #2563eb, #1d4ed8, #1e40af);
+}
+.btn-brand:disabled {
+  background-image: none;
+  background-color: rgba(191, 219, 254, 0.8);
+  box-shadow: none;
+  cursor: not-allowed;
+  animation: none;
+}
+
+/*
+ * Feedback page motion: the paper plane launching out of the gold submit button
+ * while the request is in flight, and the spring-pop / stroke-draw checkmark in
+ * the thank-you modal.
+ */
+@keyframes planeFly {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(14px, -14px) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(46px, -46px) scale(0.7);
+    opacity: 0;
+  }
+}
+.plane-fly {
+  animation: planeFly 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
+}
+
+@keyframes checkPop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.check-pop {
+  animation: checkPop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes checkDraw {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.check-draw {
+  stroke-dasharray: 48;
+  animation: checkDraw 0.45s ease-out 0.25s both;
+}
+
+/*
+ * Metallic gold button used by the /feedback wizard on all three steps.
+ * Mirrors .btn-brand: gradient when live, flat amber when disabled.
+ */
+.btn-gold {
+  background-image: linear-gradient(to right, #facc15, #eab308, #d97706);
+  color: #1e293b;
+  box-shadow: 0 10px 15px -3px rgba(245, 158, 11, 0.3);
+  transition: background-image 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-gold:hover:not(:disabled) {
+  background-image: linear-gradient(to right, #fde047, #f59e0b, #b45309);
+}
+.btn-gold:disabled {
+  background-image: none;
+  background-color: rgba(253, 230, 138, 0.8);
+  color: rgba(120, 53, 15, 0.5);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Hide the scrollbar of the mobile featured carousel without hiding its snap line */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Drawer items cascade in, one after another, inside ~350ms total */
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.drawer-in {
+  animation: drawerIn 0.28s ease-out both;
+}
+
+/*
+ * Homepage entrance: a snappy criss-cross reveal (left, right, left).
+ * Delays are applied per element so the sequence stays readable in the markup.
+ */
+@keyframes slideInFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes slideInFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.enter-left {
+  animation: slideInFromLeft 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.enter-right {
+  animation: slideInFromRight 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes heroFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -22px, 0) scale(1.07);
+  }
+}
+.animate-hero-float-slow {
+  animation: heroFloatSlow 11s ease-in-out infinite;
+}
+
+@keyframes heroFloatReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-20px, 18px, 0) scale(1.06);
+  }
+}
+.animate-hero-float-reverse {
+  animation: heroFloatReverse 13s ease-in-out infinite;
+}
+
+@keyframes heroPulseSoft {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate3d(-50%, 0, 0) scale(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(-50%, -10px, 0) scale(1.05);
+  }
+}
+.animate-hero-pulse-soft {
+  animation: heroPulseSoft 9s ease-in-out infinite;
+}
+
+@keyframes heroDotBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+.animate-hero-dot-bob {
+  animation: heroDotBob 6s ease-in-out infinite;
+}
+
+/* Any brand button living in the options sidebar gets the same attention cue. */
+.tool-sidebar .btn-brand:not(:disabled) {
+  animation: cta-halo 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/*
+ * Glossy sheen for the featured home cards. The sweep element carries the
+ * gradient; this only drives the motion so each card can stagger via
+ * animation-delay without duplicating keyframes.
+ */
+@keyframes cardShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+.card-shimmer {
+  animation: cardShimmer 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Soft blink for the footer local-processing label. */
+@keyframes badge-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.badge-blink {
+  animation: badge-blink 1.8s ease-in-out infinite;
+}
+.group:hover .card-shimmer {
+  animation-duration: 2.3s;
+}
+
+/*
+ * Boruto-style slash X layered on the ORIGINAL hamburger morph. The bars glide
+ * to the centre and rotate exactly like before (Tailwind transition classes in
+ * MenuMorph) while fading out; then stroke A slashes in (45deg, drawn from the
+ * centre outward), a beat later stroke B crosses it (-45deg), and a small blue
+ * flash pops at the intersection. Closing: strokes retract fast, bars glide
+ * back with their original 300ms ease-out.
+ */
+.mm-stroke {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: calc(50% - 1px);
+  height: 2px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0;
+  transform-origin: center;
+  transition:
+    transform 0.18s ease-in,
+    opacity 0.18s ease-in;
+}
+.mm-stroke-a {
+  transform: rotate(45deg) scaleX(0);
+}
+.mm-stroke-b {
+  transform: rotate(-45deg) scaleX(0);
+}
+.mm-open .mm-stroke-a {
+  animation: mmSlashA 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+.mm-open .mm-stroke-b {
+  animation: mmSlashB 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+.mm-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.55), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.mm-open .mm-flash {
+  animation: mmFlash 0.34s ease-out 0.56s both;
+}
+@keyframes mmSlashA {
+  0% {
+    opacity: 0;
+    transform: rotate(45deg) scaleX(0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(45deg) scaleX(1);
+  }
+}
+@keyframes mmSlashB {
+  0% {
+    opacity: 0;
+    transform: rotate(-45deg) scaleX(0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-45deg) scaleX(1);
+  }
+}
+@keyframes mmFlash {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-halo,
+  .bg-swap,
+  .file-swing,
+  .card-shimmer,
+  .badge-blink,
+  .drawer-in,
+  .plane-fly,
+  .check-pop,
+  .check-draw,
+  .enter-left,
+  .enter-right,
+  .animate-hero-float-slow,
+  .animate-hero-float-reverse,
+  .animate-hero-pulse-soft,
+  .animate-hero-dot-bob,
+  .mm-open .mm-flash,
+  .tool-sidebar .btn-brand:not(:disabled) {
+    animation: none;
+  }
+  /* the X must still show up instantly, just without the slash choreography */
+  .mm-open .mm-stroke-a {
+    animation: none;
+    opacity: 1;
+    transform: rotate(45deg) scaleX(1);
+  }
+  .mm-open .mm-stroke-b {
+    animation: none;
+    opacity: 1;
+    transform: rotate(-45deg) scaleX(1);
+  }
+}
