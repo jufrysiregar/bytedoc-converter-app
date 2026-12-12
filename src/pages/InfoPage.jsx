@@ -25,7 +25,7 @@ const PAGES = {
       { h: 'priv.s1.h', p: ['priv.s1.p1'], b: ['priv.s1.b1', 'priv.s1.b2', 'priv.s1.b3'] },
       { h: 'priv.s2.h', p: ['priv.s2.p1'], b: ['priv.s2.b1', 'priv.s2.b2', 'priv.s2.b3'] },
       { h: 'priv.s3.h', p: ['priv.s3.p1', 'priv.s3.p2'] },
-      { h: 'priv.s4.h', p: ['priv.s4.p1'] },
+      { h: 'priv.s4.h', p: ['priv.s4.p1'], externalLink: { text: 'priv.s4.link', href: 'https://formspree.io/legal/privacy-policy/' } },
       { h: 'priv.s5.h', p: ['priv.s5.p1'] },
       { h: 'priv.s6.h', p: ['priv.s6.p1'] },
     ],
@@ -63,6 +63,16 @@ export default function InfoPage({ pageId }) {
                   {t(k)}
                 </p>
               ))}
+              {s.externalLink && (
+                <a
+                  href={s.externalLink.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex text-[15px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
+                >
+                  {t(s.externalLink.text)}
+                </a>
+              )}
               {s.b && (
                 <ul className="ml-5 list-disc space-y-1.5 text-[15.5px] leading-relaxed text-[#334155] marker:text-[#2563EB]">
                   {s.b.map((k) => (

@@ -153,6 +153,10 @@ export default function App() {
 
   useDocumentTitle(pathname, lang)
 
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <div className={`flex max-w-full flex-col overflow-x-clip ${locked ? 'h-screen overflow-hidden' : 'min-h-screen w-full'}`}>
       <Header />

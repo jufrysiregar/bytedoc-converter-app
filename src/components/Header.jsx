@@ -51,7 +51,7 @@ const drawerDelay = (id) => ({ animationDelay: `${DRAWER_DELAY.get(id) ?? 0}ms` 
  * Weight stays at semibold, because the user asked for the header text NOT to be thick.
  */
 const NAV_TEXT =
-  'text-[15px] lg:text-[16px] font-semibold uppercase tracking-[0.03em] transition-colors rounded-md px-1 py-2'
+  'shrink-0 whitespace-nowrap text-[13px] xl:text-[14px] 2xl:text-[16px] font-semibold uppercase tracking-[0.02em] transition-colors rounded-md px-1 py-2'
 const NAV_IDLE = 'text-[#1E1E24] hover:text-[#2563EB]'
 const NAV_ACTIVE = 'text-[#2563EB]'
 /* while a tool shows its completion/download screen the whole bar goes neutral,
@@ -443,7 +443,7 @@ export default function Header() {
           </Link>
         )}
 
-        <nav className="ml-10 hidden flex-1 items-center gap-7 self-stretch xl:gap-9 lg:ml-14 lg:flex">
+        <nav className="ml-3 hidden min-w-0 flex-1 items-center gap-2 self-stretch xl:ml-4 xl:flex xl:gap-3 2xl:ml-8 2xl:gap-6">
           {NAV_ITEMS.map((item) => {
             if (item.dropdown === 'convert') {
               return (
@@ -500,13 +500,13 @@ export default function Header() {
           })}
         </nav>
 
-        <div className="ml-auto flex h-full items-center gap-1">
+        <div className="ml-auto flex h-full shrink-0 items-center gap-1">
           {/* desktop-only, matching the drawer boundary so tablet never gets two controls */}
-          <div className="hidden lg:flex">
+          <div className="hidden xl:flex">
             <LangControl lang={lang} onPick={pickLang} open={langOpen} setOpen={setLangOpen} />
           </div>
 
-          <div className="lg:hidden">
+          <div className="xl:hidden">
             <MenuMorph open={mobileOpen} onClick={() => setMobileOpen((v) => !v)} label={t('drawer.menu')} />
           </div>
         </div>
@@ -517,7 +517,7 @@ export default function Header() {
         ref={megaPanelRef}
         onMouseEnter={() => open('all')}
         onMouseLeave={scheduleClose}
-        className={`absolute left-1/2 ${PANEL_DROP} z-40 hidden w-max max-w-[calc(100%-2rem)] -translate-x-1/2 transition-all duration-200 lg:block ${
+        className={`absolute left-1/2 ${PANEL_DROP} z-40 hidden w-max max-w-[calc(100%-2rem)] -translate-x-1/2 transition-all duration-200 xl:block ${
           openMenu === 'all' ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'
         }`}
       >
@@ -538,7 +538,7 @@ export default function Header() {
           role="dialog"
           aria-modal="true"
           aria-label={t('drawer.menu')}
-          className="fixed inset-0 z-50 flex h-dvh w-full flex-col bg-white lg:hidden"
+          className="fixed inset-0 z-50 flex h-dvh w-full flex-col bg-white xl:hidden"
         >
           <div className={`flex shrink-0 items-center justify-between border-b border-gray-100 px-5 ${BAR_CLASS}`}>
             <Link to="/" onClick={() => setMobileOpen(false)} aria-label="ByteDoc home" className="flex items-center">
