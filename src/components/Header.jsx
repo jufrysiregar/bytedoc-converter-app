@@ -338,7 +338,7 @@ export default function Header() {
 
   /*
    * On the landing page the bar starts transparent over the hero and turns solid
-   * once the "Sering Dipakai" sentinel reaches it. Everywhere else it is solid
+   * as soon as the welcome heading scrolls underneath it. Everywhere else it is solid
    * from the first pixel, so no workspace ever sits under header text.
    * Re-measured on scroll, resize, orientation change and route change, so
    * flipping device sizes in DevTools stays correct without a reload.
@@ -350,7 +350,7 @@ export default function Header() {
       return undefined
     }
     const check = () => {
-      const anchor = document.querySelector('[data-frequent-anchor]')
+      const anchor = document.querySelector('[data-header-solid-anchor]')
       setPastHero(anchor ? anchor.getBoundingClientRect().top <= barHeight() : window.scrollY > 160)
     }
     check()
